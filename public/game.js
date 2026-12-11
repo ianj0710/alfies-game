@@ -227,7 +227,20 @@ else{egg(0,.69,0,.6,.27,.22,wood);egg(.43,1.05,0,.26,.30,.23,'#b38763');for(let 
 supplies.forEach((v,i)=>{if(taken[i])return;group(...[v.pos[0],0,v.pos[1],0,1],()=>{tube(0,.03,0,.74,.74,.07,'#72baa7',24);if(cake&&!i){tube(0,.12,0,.08,.33,.66,cream);tube(0,.78,0,.31,.04,.23,red)}else if(cake){for(let j=0;j<3;j++)tube(0,.12+.16*j,0,.42,.42,.14,'#b78658')}else group(0,.1,0,0,.85,()=>present(0,0,i?gold:pine))})})}
 
 let creatorFrom='intro',draft=null;
-function showCreator(){creatorFrom=state;draft={gender,complexion,suit:wearing};state='creator';keys.clear();touches.clear();resetStick();$('wardrobe').hidden=true;$('creator').hidden=false;$('suitPick').innerHTML=outfits.map((o,i)=>i<4||available(i)?'<button type="button" data-choice="suit" data-v="'+i+'"><i style="background:'+o[2]+'"></i>'+o[0]+'</button>':'').join('');$('creator').querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>{let key=b.dataset.choice;draft[key]=key==='suit'?+b.dataset.v:b.dataset.v;drawAvatar()});set('confirmElf',creatorFrom==='wardrobe'?'Save appearance':resumed?'Continue game':'Enter the house');drawAvatar();$('confirmElf').focus();refresh()}
+function showCreator(){creatorFrom=state;draft={gender,complexion,suit:wearing};state='creator';keys.clear();touches.clear();resetStick();$('wardrobe').hidden=true;$('creator').hidden=false;const suitChoices = $('suitPick');
+suitChoices.replaceChildren();
+outfits.forEach(([name, , colour], index) => {
+  if (index >= 4 && !available(index)) return;
+  const swatch = document.createElement('button');
+  swatch.type = 'button';
+  swatch.className = 'colourPick';
+  swatch.dataset.choice = 'suit';
+  swatch.dataset.v = String(index);
+  swatch.setAttribute('aria-label', name + ' suit');
+  swatch.style.setProperty('--choice-colour', colour);
+  suitChoices.appendChild(swatch);
+});
+$('creator').querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>{let key=b.dataset.choice;draft[key]=key==='suit'?+b.dataset.v:b.dataset.v;drawAvatar()});set('confirmElf',creatorFrom==='wardrobe'?'Save appearance':resumed?'Continue game':'Enter the house');drawAvatar();$('confirmElf').focus();refresh()}
 function drawAvatar(){let cv=$('avatarPreview'),g=cv.getContext('2d');if(!g)return;let keep=[gender,complexion,wearing,geometry,cam];gender=draft.gender;complexion=draft.complexion;wearing=draft.suit;geometry=[];doll(0,0,.12,true,false,0,0);let w=cv.width,h=cv.height,data=g.createImageData(w,h),pix=new Uint32Array(data.data.buffer);pix.fill(0xff405132);cam={eye:[0,.92,2.4],right:[1,0,0],up:[0,1,0],front:[0,0,-1],fx:2.55,fy:2.55*w/h};software(geometry,w,h,pix,new Float32Array(w*h));g.putImageData(data,0,0);[gender,complexion,wearing,geometry,cam]=keep;$('creator').querySelectorAll('[data-choice]').forEach(b=>b.setAttribute('aria-pressed',String(String(draft[b.dataset.choice])===b.dataset.v)))}
 function acceptAvatar(){if(state!=='creator')return;gender=draft.gender;complexion=draft.complexion;wearing=draft.suit;hasAvatar=true;$('creator').hidden=true;saveNight();if(creatorFrom==='wardrobe'){state='wardrobe';wardrobeUI();$('wardrobe').hidden=false;$('closetClose').focus()}else if(done.every(Boolean)){completeLevel()}else play();refresh()}
 
